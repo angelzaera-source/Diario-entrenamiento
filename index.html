@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e2412b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Diario de entrenamiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, enérgico: app deportiva que se abre al volver de correr
+   IDEA el panel de una app de running: anillo de progreso, tarjetas que brillan con el color de cada tipo de sesión
+   PICTURE cabecera con degradado tartán, anillo de sesiones hechas y cuenta atrás; la tarjeta de hoy grande con halo de color
+   COLOUR fondo #f3f4fa / noche #0e1016; rojo tartán #e2412b; por tipo: suave teal, larga índigo, series naranja, carrera rosa, gimnasio ámbar, descanso cielo
+   TYPE Barlow Condensed 700 para cifras y títulos + Manrope
+   LAYOUT cabecera a todo ancho; hoy + próxima carrera; semanas en rejilla de tarjetas (2 columnas en ancho, 1 en móvil) */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4fa,#0e1016);--card:light-dark(#ffffff,#191c24);--ink:light-dark(#151722,#eef0f6);--mut:light-dark(#646a7d,#9ca2b4);--line:light-dark(#e3e5ee,#2a2e3a);--red:#e2412b;--orange:#f97316;--easy:#0f9f8f;--long:#4f5be8;--series:#f97316;--race:#e11d6a;--gym:#d48a06;--rest:#0b98d6;--ok:#16a34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Manrope,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding-inline:max(16px,4vw)}
+.easy{--c:var(--easy)}.long{--c:var(--long)}.series{--c:var(--series)}.race{--c:var(--race)}.gym{--c:var(--gym)}.rest{--c:var(--rest)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(135deg,#e2412b 0%,#f2622f 55%,#f99a3b 100%);color:#fff;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:70px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-60px;top:-80px;width:320px;height:320px;border-radius:50%;border:34px solid rgba(255,255,255,.12)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:22px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 40px,transparent 40px 64px)}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;position:relative}
+.hero h1{font-size:clamp(36px,7vw,52px)}
+.hero p{margin:6px 0 0;opacity:.92;font-size:15px}
+.ring{width:118px;height:118px;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .v b{font-family:"Barlow Condensed";font-size:34px;line-height:1}
+.ring .v span{font-size:12px;opacity:.9}
+.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.25)}.ring .pr{stroke:#fff;transition:stroke-dashoffset .8s ease}
+</style>
+<header class="hero">
+  <div class="wrap hrow">
+    <div><h1>Diario de entrenamiento</h1><p>Registra cada sesión y Claude ajustará el plan con tus datos.</p></div>
+    <div class="ring" aria-label="Sesiones hechas"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="50"/><circle class="pr" id="ringp" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div class="v"><b id="ringn">0/0</b><span>hechas</span></div></div>
+  </div>
+</header>
+
+<style>
+.lift{margin-top:-52px;position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.lift{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 14px 30px -14px color-mix(in srgb,var(--c,#6b7280) 60%,transparent),0 2px 6px rgba(0,0,0,.05)}
+.today{border:2px solid color-mix(in srgb,var(--c) 45%,transparent);display:grid;gap:8px}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--c)}
+.today h2{font-size:clamp(30px,6vw,40px)}
+.obj{font-size:15px}.sub{font-size:14px;color:var(--mut)}
+.icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 65%,#000));box-shadow:0 8px 16px -6px color-mix(in srgb,var(--c) 70%,transparent)}
+.icon svg{width:24px;height:24px}
+.thead{display:flex;gap:12px;align-items:center}
+.btn{min-height:46px;padding:0 20px;border-radius:14px;border:0;background:var(--c,var(--ink));color:#fff;font-weight:700;cursor:pointer;box-shadow:0 10px 20px -10px color-mix(in srgb,var(--c,#000) 80%,transparent)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn:focus-visible,.sc:focus-visible{outline:3px solid var(--long);outline-offset:3px}
+.stats{display:grid;gap:12px;align-content:start}
+.st{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.st b{font-family:"Barlow Condensed";font-size:38px;line-height:1;color:var(--c)}
+.st span{font-size:14px;color:var(--mut)}
+.race-card{--c:var(--race);background:linear-gradient(140deg,var(--race),#ff5a8a);color:#fff}
+.race-card .st b,.race-card .st span{color:#fff}
+.note{margin:16px 0 0;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.note::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.note.warn::before{background:var(--orange)}
+</style>
+<main class="wrap">
+  <div class="lift">
+    <section class="card today" id="today"></section>
+    <div class="stats">
+      <div class="card race-card" id="race"></div>
+      <div class="card" style="--c:var(--long)"><div class="st"><span>Km registrados</span><b id="kmt">0</b></div><div class="st"><span>Esfuerzo medio últimos 7 días</span><b id="rpe7" style="color:var(--series)">–</b></div></div>
+    </div>
+  </div>
+  <p class="note warn" id="status">Cargando…</p>
+
+<style>
+.week{margin-top:34px}
+.wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.wh h3{font-size:26px}
+.wh small{font-size:14px;color:var(--mut);font-weight:600}
+.wbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.wbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--easy),var(--long))}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.sc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:18px;padding:14px;box-shadow:0 12px 26px -16px color-mix(in srgb,var(--c) 75%,transparent),0 1px 3px rgba(0,0,0,.05);transition:transform .15s ease,box-shadow .15s ease;border:2px solid transparent}
+.sc:hover{transform:translateY(-2px);box-shadow:0 16px 30px -14px color-mix(in srgb,var(--c) 85%,transparent)}
+.sc.now{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.sc.past:not(.has){opacity:.72}
+.sc .top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:var(--mut);font-weight:700}
+.sc .ttl{font-weight:700;line-height:1.3;margin-top:2px}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--line);color:var(--mut)}
+.pill.done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.mod{background:color-mix(in srgb,var(--gym) 18%,transparent);color:var(--gym)}
+.pill.skip{background:color-mix(in srgb,var(--race) 14%,transparent);color:var(--race)}
+.foot{margin:40px 0 44px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;color:var(--mut)}
+</style>
+  <section id="weeks"></section>
+  <div class="foot">
+    <button class="btn ghost" id="copy" type="button">Copiar resumen para Claude</button>
+    <button class="btn ghost" id="cfgb" type="button">Conexión con la hoja</button>
+    <button class="btn ghost" id="reload" type="button">Actualizar</button>
+    <span id="copied" role="status"></span>
+  </div>
+</main>
+
+<style>
+dialog{border:0;padding:0;border-radius:24px;width:min(560px,calc(100% - 20px));max-height:calc(100% - 20px);background:var(--card);color:var(--ink);box-shadow:0 30px 60px -20px color-mix(in srgb,var(--c,#000) 70%,transparent)}
+dialog::backdrop{background:rgba(10,12,20,.55);backdrop-filter:blur(3px)}
+.dh{background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 60%,#000));color:#fff;padding:20px 20px 18px}
+.dh h2{font-size:32px}
+.dh p{margin:6px 0 0;font-size:14px;opacity:.95}
+form{padding:18px 20px 20px;display:grid;gap:16px}
+fieldset{border:0;margin:0;padding:0}
+legend,label.l{font-size:14px;font-weight:700;display:block;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:var(--bg);cursor:pointer;font-weight:600;border:2px solid transparent}
+.seg input:checked+label{background:var(--c);color:#fff;box-shadow:0 8px 16px -8px color-mix(in srgb,var(--c) 80%,transparent)}
+.seg input:focus-visible+label{border-color:var(--long)}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.f input[type=text],.f input[type=number],textarea{width:100%;min-height:46px;font-size:16px;padding:9px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.f input:focus,textarea:focus{border-color:var(--c);outline:none}
+textarea{min-height:84px;resize:vertical}
+.rpe{display:flex;align-items:center;gap:14px}
+.rpe input{flex:1;accent-color:var(--c);height:44px}
+.rpe output{font-family:"Barlow Condensed";font-size:34px;width:2em;text-align:right;color:var(--c)}
+.hint{font-size:13px;color:var(--mut)}
+.err{color:var(--race);font-size:14px;font-weight:700;min-height:1em;margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.acts div{display:flex;gap:10px;flex-wrap:wrap}
+.del{color:var(--race)!important}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><h2 id="dt"></h2><p id="dd"></p></div>
+  <form id="frm" novalidate>
+    <fieldset class="f"><legend>¿Cómo fue?</legend>
+      <div class="seg">
+        <input type="radio" name="estado" id="e1" value="hecha"><label for="e1">Hecha</label>
+        <input type="radio" name="estado" id="e2" value="modificada"><label for="e2">Modificada</label>
+        <input type="radio" name="estado" id="e3" value="no hecha"><label for="e3">No hecha</label>
+      </div>
+    </fieldset>
+    <div class="fg f">
+      <div><label class="l" for="dur">Duración (min)</label><input type="number" id="dur" inputmode="numeric" min="0" step="1"></div>
+      <div><label class="l" for="km">Distancia (km)</label><input type="number" id="km" inputmode="decimal" min="0" step="0.01"></div>
+      <div><label class="l" for="ritmo">Ritmo medio (min/km)</label><input type="text" id="ritmo" inputmode="numeric" placeholder="5:55"></div>
+      <div><label class="l" for="fc">Pulso medio</label><input type="number" id="fc" inputmode="numeric" min="0"></div>
+      <div><label class="l" for="fcmax">Pulso máximo</label><input type="number" id="fcmax" inputmode="numeric" min="0"></div>
+    </div>
+    <div class="f" id="parcWrap"><label class="l" for="parc">Parciales de cada repetición</label><input type="text" id="parc" placeholder="1:53, 1:52, 1:54…"><div class="hint">Separados por comas, en el orden en que los hiciste.</div></div>
+    <div class="f"><label class="l" for="rpe">Esfuerzo percibido (1 muy fácil · 10 al límite)</label>
+      <div class="rpe"><input type="range" id="rpe" min="1" max="10" step="1" value="5"><output id="rpeo" for="rpe">5</output></div>
+    </div>
+    <fieldset class="f"><legend>Piernas</legend>
+      <div class="seg">
+        <input type="radio" name="piernas" id="p1" value="frescas"><label for="p1">Frescas</label>
+        <input type="radio" name="piernas" id="p2" value="normales"><label for="p2">Normales</label>
+        <input type="radio" name="piernas" id="p3" value="cargadas"><label for="p3">Cargadas</label>
+      </div>
+    </fieldset>
+    <div class="f"><label class="l" for="mol">Molestias o dolor (dónde y cuánto)</label><input type="text" id="mol" placeholder="Nada"></div>
+    <div class="f"><label class="l" for="notas">Sensaciones y notas</label><textarea id="notas" placeholder="Cómo te has sentido, tiempo que hacía, sueño, lo que quieras contar…"></textarea></div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="acts">
+      <button type="button" class="btn ghost del" id="del">Borrar registro</button>
+      <div><button type="button" class="btn ghost" id="cancel">Cerrar</button><button type="submit" class="btn" id="save">Guardar</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="cfg" class="long" aria-labelledby="ct">
+  <div class="dh"><h2 id="ct">Conexión con tu hoja</h2><p>Pega la URL de la aplicación web de Apps Script y el código de acceso. Solo hace falta una vez.</p></div>
+  <form id="cfgf" novalidate>
+    <div class="f"><label class="l" for="curl">URL de la aplicación web</label><input type="text" id="curl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+    <div class="f"><label class="l" for="ctok">Código de acceso</label><input type="text" id="ctok" autocomplete="off"></div>
+    <p class="err" id="cerr" role="alert"></p>
+    <div class="acts"><span></span><div><button type="button" class="btn ghost" id="ccancel">Cerrar</button><button type="submit" class="btn" id="csave">Guardar y probar</button></div></div>
+  </form>
+</dialog>
+
+<script>
+{
+const Z2='Z2 ≈135-140 ppm · 6:00-6:20/km';
+const S=[
+['2026-12-10','rest','Caminar 30-45\' o descanso','Recuperación tras la maratón. Nada de correr.','Paso cómodo'],
+['2026-12-11','rest','Caminar 30-45\' o descanso','Recuperación tras la maratón.','Paso cómodo'],
+['2026-12-13','easy','Rodaje muy suave 20-30\'','Solo si ya no hay agujetas; si no, caminar.','Z1-Z2 ≈125-135 ppm · 6:15-6:30/km'],
+['2026-12-14','rest','Movilidad 15\' (opcional)','En casa: cadera, tobillo, gemelos.','Sin dolor'],
+['2026-12-15','easy','Rodaje suave 30\'','Si las piernas siguen cargadas, quédate en 30\'.',Z2],
+['2026-12-16','easy','Rodaje suave 35\'','',Z2],
+['2026-12-17','rest','Movilidad 15\'','Cadera, tobillo, gemelos, isquios.','Sin dolor'],
+['2026-12-18','easy','Rodaje suave 40\'','',Z2],
+['2026-12-20','long','Rodaje suave 45\'','Cierre de la recuperación.',Z2],
+['2026-12-22','easy','Rodaje 40\' + 6 progresivos','Progresivos de 80-100 m, rápidos pero sueltos.',Z2],
+['2026-12-23','easy','Rodaje suave 40\'','',Z2],
+['2026-12-24','easy','Rodaje suave 45\'','Mejor por la mañana.',Z2],
+['2026-12-27','long','Rodaje suave 60\'','',Z2],
+['2026-12-29','series','Series 6 × 400 m','15\' calentamiento + 3 progresivos · rec. 200 m trote · 10\' vuelta a la calma.','4:40-4:45/km · 1:52-1:54 cada 400'],
+['2026-12-30','easy','Rodaje suave 40\'','Día después de las series, sin progresivos.',Z2],
+['2026-12-31','easy','Rodaje suave 45\'','Mejor por la mañana.',Z2],
+['2027-01-03','long','Rodaje suave 70\'','Prioriza el pulso sobre el ritmo.',Z2],
+['2027-01-05','series','Series 5 × 800 m','15\' calentamiento · rec. 2\' trote · 10\' vuelta a la calma.','4:40-4:45/km · 3:44-3:48 cada 800'],
+['2027-01-07','gym','Rodaje 45\' + 1º gimnasio','Gimnasio ligero: 2 × 10-12, dejando 3-4 repeticiones en recámara.',Z2],
+['2027-01-08','easy','Rodaje 40\' + 6 progresivos','Si hay agujetas fuertes, sin progresivos.',Z2],
+['2027-01-10','long','Rodaje suave 70\' + 6 progresivos','Última larga antes de la carrera.',Z2],
+['2027-01-12','gym','Rodaje 40\' + gimnasio muy ligero','Sin series: la velocidad de la semana es la carrera.',Z2],
+['2027-01-13','long','Tirada larga 60\'','Trasladada del domingo de carrera.',Z2],
+['2027-01-14','easy','Rodaje 30\' + 4 progresivos','Viernes y sábado: descanso.',Z2],
+['2027-01-17','race','Carrera Galápagos 5K','Salida 9:00. Calentamiento desde las 8:30.','Km 1 a 4:50; después 4:45-4:50 y apretar desde el km 3'],
+['2027-01-19','easy','Rodaje suave 45\' + 6 progresivos','Semana de transición.',Z2],
+['2027-01-27','long','Tirada larga','Trasladada del domingo de carrera. Duración según el plan de Londres.',Z2],
+['2027-01-31','race','Carrera Never Stop Running 5K','Hora por confirmar.','Referencia: tu ritmo del 17 de enero'],
+['2027-02-02','series','Calidad del martes','Según el plan de Londres.','Pendiente'],
+['2027-02-10','long','Tirada larga','Trasladada del domingo de carrera. Duración según el plan de Londres.',Z2],
+['2027-02-14','race','Carrera Volta a Peu Runners 5K','Hora por confirmar.','Referencia: tu mejor ritmo de enero'],
+['2027-02-16','series','Calidad del martes','Según el plan de Londres.','Pendiente']
+].map(([d,t,n,det,obj])=>({d,t,n,det,obj}));
+
+const ICON={
+easy:'<path d="M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-4 4 2 2 3h3M10 8l-1 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+long:'<path d="M3 19l5-8 4 5 3-4 6 7H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+series:'<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+race:'<path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+gym:'<path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+rest:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'};
+const LBL={easy:'Rodaje',long:'Larga',series:'Calidad',race:'Carrera',gym:'Rodaje + gimnasio',rest:'Recuperación'};
+const ic=t=>`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg></span>`;
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const TODAY=ymd(new Date());
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'];const MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmt=s=>{const x=pd(s);return `${DOW[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]}`};
+const daysTo=s=>Math.round((pd(s)-pd(TODAY))/864e5);
+let FB={};let cur=null;
+
+function pill(f,s){if(!f)return `<span class="pill">${s.d<TODAY?'sin registrar':s.d===TODAY?'hoy':'pendiente'}</span>`;const c=f.estado==='hecha'?'done':f.estado==='modificada'?'mod':'skip';return `<span class="pill ${c}">${esc(f.estado)}</span>`}
+function summary(f){if(!f||f.estado==='no hecha')return '';const p=[];if(f.dur)p.push(f.dur+'\'');if(f.km)p.push(f.km+' km');if(f.ritmo)p.push(f.ritmo+'/km');if(f.fc)p.push(f.fc+' ppm');if(f.rpe)p.push('esfuerzo '+f.rpe);return p.map(esc).join(' · ')}
+
+function renderTop(){
+  const past=S.filter(s=>s.d<=TODAY);const done=past.filter(s=>FB[s.d]&&FB[s.d].estado!=='no hecha').length;
+  $('ringn').textContent=`${done}/${past.length}`;const C=314.16;$('ringp').setAttribute('stroke-dashoffset',String(C-(past.length?done/past.length:0)*C));
+  $('kmt').textContent=Object.values(FB).reduce((a,f)=>a+(Number(f.km)||0),0).toFixed(1);
+  const lim=new Date(pd(TODAY));lim.setDate(lim.getDate()-6);const r=S.filter(s=>s.d>=ymd(lim)&&s.d<=TODAY).map(s=>Number(FB[s.d]?.rpe)).filter(Boolean);
+  $('rpe7').textContent=r.length?(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1):'–';
+  const nr=S.find(s=>s.t==='race'&&s.d>=TODAY);const dt=nr?daysTo(nr.d):0;
+  $('race').innerHTML=nr?`<div class="st"><span>Próxima carrera<br><strong>${esc(nr.n.replace('Carrera ',''))}</strong><br>${esc(fmt(nr.d))}</span><b>${dt===0?'Hoy':dt}</b></div>${dt?'<div class="sub" style="color:#fff;opacity:.9">días</div>':''}`:'<div class="st"><span>Sin carreras pendientes en el plan</span></div>';
+}
+function renderToday(){
+  const s=S.find(x=>x.d>=TODAY)||S[S.length-1];const f=FB[s.d];const dt=daysTo(s.d);
+  const when=dt===0?'Hoy':dt===1?'Mañana':'Próxima sesión · '+fmt(s.d);
+  const el=$('today');el.className='card today '+s.t;
+  el.innerHTML=`<div class="thead">${ic(s.t)}<span class="kick">${esc(when)} · ${esc(LBL[s.t])}</span></div><h2>${esc(s.n)}</h2><div class="obj"><b>Objetivo:</b> ${esc(s.obj)}</div>${s.det?`<div class="sub">${esc(s.det)}</div>`:''}${f?`<div class="sub">${pill(f,s)} ${summary(f)}</div>`:''}<div><button class="btn" type="button" data-id="${s.d}">${f?'Editar registro':'Registrar sesión'}</button></div>`;
+}
+function renderWeeks(){
+  const g={};S.forEach(s=>{const x=pd(s.d);const k=new Date(x);k.setDate(x.getDate()-((x.getDay()+6)%7));(g[ymd(k)]=g[ymd(k)]||[]).push(s)});
+  $('weeks').innerHTML=Object.entries(g).map(([k,ss])=>{
+    const km=ss.reduce((a,s)=>a+(Number(FB[s.d]?.km)||0),0);const done=ss.filter(s=>FB[s.d]&&FB[s.d].estado!=='no hecha').length;
+    const info=[`${done}/${ss.length} hechas`,km?km.toFixed(1)+' km':''].filter(Boolean).join(' · ');
+    return `<div class="week"><div class="wh"><h3>Semana del ${pd(k).getDate()} ${MON[pd(k).getMonth()]}</h3><small>${esc(info)}</small></div><div class="wbar"><i style="width:${Math.round(done/ss.length*100)}%"></i></div><div class="grid2">`+ss.map(s=>{const f=FB[s.d];
+      const cl=['sc',s.t,s.d===TODAY?'now':'',s.d<TODAY?'past':'',f?'has':''].join(' ');
+      return `<button class="${cl}" type="button" data-id="${s.d}">${ic(s.t)}<span><span class="top"><span>${esc(fmt(s.d))}</span>${pill(f,s)}</span><span class="ttl" style="display:block">${esc(s.n)}</span><span class="sub" style="display:block">${f&&summary(f)?summary(f):esc(s.obj)}</span></span></button>`}).join('')+'</div></div>'}).join('');
+}
+function render(){renderTop();renderToday();renderWeeks()}
+
+function setRadio(n,v){document.querySelectorAll(`input[name=${n}]`).forEach(i=>i.checked=i.value===v)}
+function getRadio(n){const i=document.querySelector(`input[name=${n}]:checked`);return i?i.value:''}
+function openS(id){
+  const s=S.find(x=>x.d===id);if(!s)return;cur=s;const f=FB[id]||{};
+  $('dlg').className=s.t;$('dt').textContent=s.n;$('dd').textContent=fmt(s.d)+' · Objetivo: '+s.obj;
+  setRadio('estado',f.estado||(s.d<=TODAY?'hecha':''));setRadio('piernas',f.piernas||'');
+  ['dur','km','ritmo','fc','fcmax','parc','mol','notas'].forEach(k=>$(k).value=f[k]??'');
+  $('rpe').value=f.rpe||5;$('rpeo').textContent=$('rpe').value;
+  $('parcWrap').hidden=!(s.t==='series'||s.t==='race'||f.parc);
+  $('del').hidden=!FB[id];$('del').textContent='Borrar registro';$('del').dataset.c='';$('err').textContent='';
+  $('dlg').showModal();
+}
+function closeD(){$('dlg').close()}
+
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(x){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}}};
+let CFG=LS.get('diario.cfg')||{url:'',token:''};
+async function api(body){
+  const r=await fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:CFG.token},body))});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j;
+}
+async function load(){
+  if(!CFG.url||!CFG.token){setStatus('Falta conectar la app con tu hoja de Google. Pulsa "Conexión con la hoja".',false);return false}
+  setStatus('Sincronizando con tu hoja…',false);
+  try{
+    const r=await fetch(CFG.url+(CFG.url.includes('?')?'&':'?')+'token='+encodeURIComponent(CFG.token));const j=await r.json();
+    if(!j.ok)throw new Error(j.error);
+    const n={};(j.rows||[]).forEach(x=>{if(x.fecha){x.rpe=Number(x.rpe)||'';n[x.fecha]=x}});FB=n;LS.set('diario.cache',FB);
+    setStatus(Object.keys(FB).length?'Sincronizado con tu hoja de Google. Claude puede leerla para ajustar el plan.':'Conectado. Aún no hay sesiones registradas: empieza por la de hoy.',true);render();return true;
+  }catch(x){setStatus(x.message==='token'?'El código de acceso no coincide con el del script.':'Sin conexión con la hoja. Se muestran los últimos datos guardados en el móvil.',false);return false}
+}
+async function save(e){
+  e.preventDefault();const est=getRadio('estado');
+  if(!est){$('err').textContent='Elige si la hiciste, la modificaste o no la hiciste.';return}
+  const r=$('ritmo').value.trim();if(r&&!/^\d{1,2}:[0-5]\d$/.test(r)){$('err').textContent='Escribe el ritmo como minutos:segundos, por ejemplo 5:55.';return}
+  if(!CFG.url){$('err').textContent='Primero conecta la app con tu hoja (botón "Conexión con la hoja").';return}
+  const o={fecha:cur.d,sesion:cur.n,tipo:cur.t,objetivo:cur.obj,estado:est,dur:$('dur').value,km:$('km').value,ritmo:r,fc:$('fc').value,fcmax:$('fcmax').value,parc:$('parc').value.trim(),rpe:Number($('rpe').value),piernas:getRadio('piernas'),mol:$('mol').value.trim(),notas:$('notas').value.trim(),guardado:new Date().toLocaleString('es-ES')};
+  $('save').disabled=true;$('save').textContent='Guardando…';
+  try{await api({action:'save',fecha:cur.d,data:o});FB[cur.d]=o;LS.set('diario.cache',FB);setStatus('Guardado en tu hoja de Google. Claude puede leerla para ajustar el plan.',true);render();closeD()}
+  catch(x){$('err').textContent=x.message==='token'?'El código de acceso no coincide con el del script.':'No se ha podido guardar. Comprueba la conexión e inténtalo de nuevo.'}
+  finally{$('save').disabled=false;$('save').textContent='Guardar'}
+}
+async function del(){
+  if(!$('del').dataset.c){$('del').dataset.c='1';$('del').textContent='Pulsa otra vez para borrar';return}
+  try{await api({action:'delete',fecha:cur.d});delete FB[cur.d];LS.set('diario.cache',FB);render();closeD()}catch(x){$('err').textContent='No se ha podido borrar.'}
+}
+function copySum(){
+  const lines=S.filter(s=>FB[s.d]).map(s=>{const f=FB[s.d];return [fmt(s.d),s.n,f.estado,summary(f),f.parc?'parciales '+f.parc:'',f.piernas?'piernas '+f.piernas:'',f.mol?'molestias: '+f.mol:'',f.notas?'notas: '+f.notas:''].filter(Boolean).join(' | ')});
+  const txt=lines.length?'Diario de entrenamiento\n'+lines.join('\n'):'Todavía no hay sesiones registradas.';
+  navigator.clipboard.writeText(txt).then(()=>{$('copied').textContent='Copiado. Pégalo en el chat con Claude.'},()=>{$('copied').textContent='No se ha podido copiar.'});
+}
+function setStatus(t,ok){$('status').textContent=t;$('status').classList.toggle('warn',!ok)}
+function openCfg(){$('curl').value=CFG.url||'';$('ctok').value=CFG.token||'';$('cerr').textContent='';$('cfg').showModal()}
+async function saveCfg(e){
+  e.preventDefault();const u=$('curl').value.trim(),t=$('ctok').value.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){$('cerr').textContent='La URL debe empezar por https://script.google.com/macros/s/ y terminar en /exec.';return}
+  if(!t){$('cerr').textContent='Falta el código de acceso.';return}
+  CFG={url:u,token:t};LS.set('diario.cfg',CFG);$('csave').disabled=true;$('csave').textContent='Probando…';
+  const ok=await load();$('csave').disabled=false;$('csave').textContent='Guardar y probar';
+  if(ok)$('cfg').close();else $('cerr').textContent=$('status').textContent;
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&!b.closest('dialog'))openS(b.dataset.id)});
+$('frm').addEventListener('submit',save);$('cancel').addEventListener('click',closeD);$('del').addEventListener('click',del);
+$('rpe').addEventListener('input',()=>{$('rpeo').textContent=$('rpe').value});$('copy').addEventListener('click',copySum);
+$('cfgb').addEventListener('click',openCfg);$('ccancel').addEventListener('click',()=>$('cfg').close());$('cfgf').addEventListener('submit',saveCfg);
+$('reload').addEventListener('click',load);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CFG.url)load()});
+FB=LS.get('diario.cache')||{};render();
+if(!CFG.url){openCfg()}else{load()}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
