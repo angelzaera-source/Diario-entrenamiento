@@ -88,6 +88,31 @@ button,input,textarea{font:inherit;color:inherit}
   <p class="note warn" id="status">Cargando…</p>
 
 <style>
+.shoes{margin-top:30px}
+.shoes .wh h3{font-size:26px}
+.salert{margin-top:16px;border-radius:16px;padding:14px 16px;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--orange) 14%,var(--card));border:2px solid color-mix(in srgb,var(--orange) 45%,transparent)}
+.salert.bad{background:color-mix(in srgb,var(--race) 12%,var(--card));border-color:color-mix(in srgb,var(--race) 45%,transparent)}
+.salert p{margin:0}.salert p+p{margin-top:6px}
+.shc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 12px 26px -16px color-mix(in srgb,var(--c) 75%,transparent),0 1px 3px rgba(0,0,0,.05);border:2px solid transparent;--c:var(--easy)}
+.shc.near{--c:var(--orange);border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
+.shc.end{--c:var(--race);border-color:color-mix(in srgb,var(--race) 45%,transparent)}
+.shc.ret{opacity:.6}
+.shc:focus-visible{outline:3px solid var(--long);outline-offset:3px}
+.shc .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.shc .nm{font-weight:700;line-height:1.3}
+.shc b{font-family:"Barlow Condensed";font-size:34px;line-height:1;color:var(--c);white-space:nowrap}
+.shc b small{font-size:16px;margin-left:2px}
+.sbar{position:relative;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.shc .sub{display:block}
+</style>
+  <section class="shoes" aria-labelledby="sht">
+    <div class="wh"><h3 id="sht">Zapatillas</h3><button class="btn ghost" id="shoeAdd" type="button">Añadir zapatilla</button></div>
+    <div id="salert"></div>
+    <div class="grid2" id="shoeList" style="margin-top:14px"></div>
+  </section>
+
+<style>
 .week{margin-top:34px}
 .wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .wh h3{font-size:26px}
@@ -160,6 +185,7 @@ textarea{min-height:84px;resize:vertical}
       <div><label class="l" for="fc">Pulso medio</label><input type="number" id="fc" inputmode="numeric" min="0"></div>
       <div><label class="l" for="fcmax">Pulso máximo</label><input type="number" id="fcmax" inputmode="numeric" min="0"></div>
     </div>
+    <div class="f"><label class="l" for="zapa">Zapatillas</label><input type="text" id="zapa" list="zapaList" autocomplete="off" placeholder="Ej.: Novablast"><datalist id="zapaList"></datalist><div class="hint">Elige una de la lista o escribe un modelo nuevo. Sus km se suman a esa zapatilla.</div></div>
     <div class="f" id="parcWrap"><label class="l" for="parc">Parciales de cada repetición</label><input type="text" id="parc" placeholder="1:53, 1:52, 1:54…"><div class="hint">Separados por comas, en el orden en que los hiciste.</div></div>
     <div class="f"><label class="l" for="rpe">Esfuerzo percibido (1 muy fácil · 10 al límite)</label>
       <div class="rpe"><input type="range" id="rpe" min="1" max="10" step="1" value="5"><output id="rpeo" for="rpe">5</output></div>
@@ -188,6 +214,27 @@ textarea{min-height:84px;resize:vertical}
     <div class="f"><label class="l" for="ctok">Código de acceso</label><input type="text" id="ctok" autocomplete="off"></div>
     <p class="err" id="cerr" role="alert"></p>
     <div class="acts"><span></span><div><button type="button" class="btn ghost" id="ccancel">Cerrar</button><button type="submit" class="btn" id="csave">Guardar y probar</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="sdlg" class="easy" aria-labelledby="sdt">
+  <div class="dh"><h2 id="sdt">Zapatilla</h2><p id="sdd">Los km totales son los iniciales más los de cada sesión registrada con esta zapatilla.</p></div>
+  <form id="sfrm" novalidate>
+    <div class="f"><label class="l" for="snom">Nombre</label><input type="text" id="snom" autocomplete="off" placeholder="Ej.: Saucony Endorphin Speed"><div class="hint" id="snomh">Escríbelo igual que en las sesiones. No se puede cambiar después.</div></div>
+    <div class="fg f">
+      <div><label class="l" for="sini">Km iniciales</label><input type="number" id="sini" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>
+      <div><label class="l" for="savi">Aviso a los (km)</label><input type="number" id="savi" inputmode="numeric" min="0" step="1"></div>
+      <div><label class="l" for="slim">Fin de vida óptima (km)</label><input type="number" id="slim" inputmode="numeric" min="0" step="1"></div>
+    </div>
+    <div class="f"><label class="l" for="snota">Nota</label><input type="text" id="snota" placeholder="Uso, compra…"></div>
+    <fieldset class="f"><legend>Estado</legend>
+      <div class="seg">
+        <input type="radio" name="sret" id="sr1" value="no"><label for="sr1">En uso</label>
+        <input type="radio" name="sret" id="sr2" value="sí"><label for="sr2">Retirada</label>
+      </div>
+    </fieldset>
+    <p class="err" id="serr" role="alert"></p>
+    <div class="acts"><span></span><div><button type="button" class="btn ghost" id="scancel">Cerrar</button><button type="submit" class="btn" id="ssave">Guardar</button></div></div>
   </form>
 </dialog>
 
@@ -247,10 +294,55 @@ const TODAY=ymd(new Date());
 const DOW=['dom','lun','mar','mié','jue','vie','sáb'];const MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fmt=s=>{const x=pd(s);return `${DOW[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]}`};
 const daysTo=s=>Math.round((pd(s)-pd(TODAY))/864e5);
-let FB={};let cur=null;
+let FB={};let cur=null;let SH=[];
+// Umbrales por defecto para un modelo nuevo de entrenamiento (ver nota en la hoja "Zapatillas").
+const DEF_AVISO=550,DEF_LIM=650;
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const key=v=>String(v||'').trim().toLowerCase();
+function shoeStats(){
+  const m=new Map();
+  SH.forEach(z=>m.set(key(z.nombre),{nombre:z.nombre,inicial:num(z.inicial),aviso:num(z.aviso)||DEF_AVISO,limite:num(z.limite)||DEF_LIM,ret:/^s/i.test(z.retirada||''),nota:z.nota||'',reg:0,ses:0,enHoja:true}));
+  Object.values(FB).forEach(f=>{const k=key(f.zapa);if(!k||f.estado==='no hecha')return;
+    if(!m.has(k))m.set(k,{nombre:String(f.zapa).trim(),inicial:0,aviso:DEF_AVISO,limite:DEF_LIM,ret:false,nota:'',reg:0,ses:0,enHoja:false});
+    const z=m.get(k);z.reg+=num(f.km);z.ses++});
+  return [...m.values()].map(z=>(z.total=z.inicial+z.reg,z.estado=z.total>=z.limite?'end':z.total>=z.aviso?'near':'ok',z));
+}
+function renderShoes(){
+  const L=shoeStats().sort((a,b)=>(a.ret-b.ret)||(b.total-a.total));
+  $('zapaList').innerHTML=L.filter(z=>!z.ret).map(z=>`<option value="${esc(z.nombre)}"></option>`).join('');
+  $('shoeList').innerHTML=L.length?L.map(z=>{const pc=Math.min(100,Math.round(z.total/z.limite*100));
+    const st=z.ret?'Retirada':z.estado==='end'?'Ha llegado al final de su vida óptima':z.estado==='near'?`Cerca del final: quedan ${Math.max(0,z.limite-z.total).toFixed(0)} km`:`Quedan ${Math.max(0,z.limite-z.total).toFixed(0)} km hasta ${z.limite} km`;
+    return `<button class="shc ${z.ret?'ret':z.estado}" type="button" data-shoe="${esc(z.nombre)}"><span class="top"><span class="nm">${esc(z.nombre)}</span><b>${z.total.toFixed(1)}<small>km</small></b></span><span class="sbar"><i style="width:${pc}%"></i></span><span class="sub">${esc(st)}${z.ses?` · ${z.ses} ${z.ses===1?'sesión':'sesiones'} en el diario`:''}${z.enHoja?'':' · Toca para indicar sus km iniciales'}</span></button>`}).join(''):'<p class="sub">Aún no hay zapatillas. Añade una o escríbela al registrar una sesión.</p>';
+  const A=L.filter(z=>!z.ret&&z.estado!=='ok');
+  $('salert').innerHTML=A.length?`<div class="salert ${A.some(z=>z.estado==='end')?'bad':''}" role="status">${A.map(z=>`<p>${z.estado==='end'?'⚠️':'🔔'} <strong>${esc(z.nombre)}</strong> lleva ${z.total.toFixed(0)} km. ${z.estado==='end'?`Ha superado los ${z.limite} km que fijamos como fin de su vida óptima. Toca reponerla o pasarla a un uso secundario.`:`Ha pasado el aviso de ${z.aviso} km. Te quedan unos ${(z.limite-z.total).toFixed(0)} km: es buen momento para ir pensando en la siguiente.`}</p>`).join('')}</div>`:'';
+}
+function lastShoe(t){const fast=t==='series'||t==='race';const ds=Object.keys(FB).sort().reverse();
+  for(const d of ds){const f=FB[d];if(!f.zapa)continue;const ff=f.tipo==='series'||f.tipo==='race';if(ff===fast)return f.zapa}
+  for(const d of ds)if(FB[d].zapa)return FB[d].zapa;return ''}
+function openShoe(name){
+  const z=name?shoeStats().find(x=>key(x.nombre)===key(name)):null;
+  $('snom').value=z?z.nombre:'';$('snom').readOnly=!!z;$('snomh').hidden=!!z;
+  $('sini').value=z?(z.inicial||''):'';$('savi').value=z?z.aviso:DEF_AVISO;$('slim').value=z?z.limite:DEF_LIM;$('snota').value=z?z.nota:'';
+  setRadio('sret',z&&z.ret?'sí':'no');$('serr').textContent='';
+  $('sdt').textContent=z?z.nombre:'Nueva zapatilla';
+  $('sdd').textContent=z?`Total: ${z.total.toFixed(1)} km = ${z.inicial.toFixed(1)} iniciales + ${z.reg.toFixed(1)} registrados en el diario.`:'Los km totales serán los iniciales más los de cada sesión registrada con esta zapatilla.';
+  $('sdlg').showModal();
+}
+async function saveShoe(e){
+  e.preventDefault();const nombre=$('snom').value.trim();
+  if(!nombre){$('serr').textContent='Escribe el nombre de la zapatilla.';return}
+  const avi=num($('savi').value),lim=num($('slim').value);
+  if(!lim||!avi||avi>lim){$('serr').textContent='El aviso tiene que ser menor o igual que el fin de vida óptima.';return}
+  if(!CFG.url){$('serr').textContent='Primero conecta la app con tu hoja.';return}
+  const d={nombre,inicial:num($('sini').value).toFixed(2),aviso:String(avi),limite:String(lim),retirada:getRadio('sret')||'no',nota:$('snota').value.trim()};
+  $('ssave').disabled=true;$('ssave').textContent='Guardando…';
+  try{await api({action:'shoe',data:d});const i=SH.findIndex(z=>key(z.nombre)===key(nombre));if(i>=0)SH[i]=d;else SH.push(d);LS.set('diario.shoes',SH);render();$('sdlg').close()}
+  catch(x){$('serr').textContent=x.message==='token'?'El código de acceso no coincide con el del script.':'No se ha podido guardar. ¿Has actualizado el script de la hoja a la versión 2?'}
+  finally{$('ssave').disabled=false;$('ssave').textContent='Guardar'}
+}
 
 function pill(f,s){if(!f)return `<span class="pill">${s.d<TODAY?'sin registrar':s.d===TODAY?'hoy':'pendiente'}</span>`;const c=f.estado==='hecha'?'done':f.estado==='modificada'?'mod':'skip';return `<span class="pill ${c}">${esc(f.estado)}</span>`}
-function summary(f){if(!f||f.estado==='no hecha')return '';const p=[];if(f.dur)p.push(f.dur+'\'');if(f.km)p.push(f.km+' km');if(f.ritmo)p.push(f.ritmo+'/km');if(f.fc)p.push(f.fc+' ppm');if(f.rpe)p.push('esfuerzo '+f.rpe);return p.map(esc).join(' · ')}
+function summary(f){if(!f||f.estado==='no hecha')return '';const p=[];if(f.dur)p.push(f.dur+'\'');if(f.km)p.push(f.km+' km');if(f.ritmo)p.push(f.ritmo+'/km');if(f.fc)p.push(f.fc+' ppm');if(f.rpe)p.push('esfuerzo '+f.rpe);if(f.zapa)p.push(f.zapa);return p.map(esc).join(' · ')}
 
 function renderTop(){
   const past=S.filter(s=>s.d<=TODAY);const done=past.filter(s=>FB[s.d]&&FB[s.d].estado!=='no hecha').length;
@@ -276,7 +368,7 @@ function renderWeeks(){
       const cl=['sc',s.t,s.d===TODAY?'now':'',s.d<TODAY?'past':'',f?'has':''].join(' ');
       return `<button class="${cl}" type="button" data-id="${s.d}">${ic(s.t)}<span><span class="top"><span>${esc(fmt(s.d))}</span>${pill(f,s)}</span><span class="ttl" style="display:block">${esc(s.n)}</span><span class="sub" style="display:block">${f&&summary(f)?summary(f):esc(s.obj)}</span></span></button>`}).join('')+'</div></div>'}).join('');
 }
-function render(){renderTop();renderToday();renderWeeks()}
+function render(){renderTop();renderToday();renderShoes();renderWeeks()}
 
 function setRadio(n,v){document.querySelectorAll(`input[name=${n}]`).forEach(i=>i.checked=i.value===v)}
 function getRadio(n){const i=document.querySelector(`input[name=${n}]:checked`);return i?i.value:''}
@@ -285,6 +377,7 @@ function openS(id){
   $('dlg').className=s.t;$('dt').textContent=s.n;$('dd').textContent=fmt(s.d)+' · Objetivo: '+s.obj;
   setRadio('estado',f.estado||(s.d<=TODAY?'hecha':''));setRadio('piernas',f.piernas||'');
   ['dur','km','ritmo','fc','fcmax','parc','mol','notas'].forEach(k=>$(k).value=f[k]??'');
+  $('zapa').value=FB[id]?(f.zapa||''):(s.t==='rest'?'':lastShoe(s.t));
   $('rpe').value=f.rpe||5;$('rpeo').textContent=$('rpe').value;
   $('parcWrap').hidden=!(s.t==='series'||s.t==='race'||f.parc);
   $('del').hidden=!FB[id];$('del').textContent='Borrar registro';$('del').dataset.c='';$('err').textContent='';
@@ -304,7 +397,7 @@ async function load(){
   try{
     const r=await fetch(CFG.url+(CFG.url.includes('?')?'&':'?')+'token='+encodeURIComponent(CFG.token));const j=await r.json();
     if(!j.ok)throw new Error(j.error);
-    const n={};(j.rows||[]).forEach(x=>{if(x.fecha){x.rpe=Number(x.rpe)||'';n[x.fecha]=x}});FB=n;LS.set('diario.cache',FB);
+    const n={};(j.rows||[]).forEach(x=>{if(x.fecha){x.rpe=Number(x.rpe)||'';n[x.fecha]=x}});FB=n;LS.set('diario.cache',FB);if(Array.isArray(j.shoes)){SH=j.shoes;LS.set('diario.shoes',SH)}
     setStatus(Object.keys(FB).length?'Sincronizado con tu hoja de Google. Claude puede leerla para ajustar el plan.':'Conectado. Aún no hay sesiones registradas: empieza por la de hoy.',true);render();return true;
   }catch(x){setStatus(x.message==='token'?'El código de acceso no coincide con el del script.':'Sin conexión con la hoja. Se muestran los últimos datos guardados en el móvil.',false);return false}
 }
@@ -313,7 +406,7 @@ async function save(e){
   if(!est){$('err').textContent='Elige si la hiciste, la modificaste o no la hiciste.';return}
   const r=$('ritmo').value.trim();if(r&&!/^\d{1,2}:[0-5]\d$/.test(r)){$('err').textContent='Escribe el ritmo como minutos:segundos, por ejemplo 5:55.';return}
   if(!CFG.url){$('err').textContent='Primero conecta la app con tu hoja (botón "Conexión con la hoja").';return}
-  const o={fecha:cur.d,sesion:cur.n,tipo:cur.t,objetivo:cur.obj,estado:est,dur:$('dur').value,km:$('km').value,ritmo:r,fc:$('fc').value,fcmax:$('fcmax').value,parc:$('parc').value.trim(),rpe:Number($('rpe').value),piernas:getRadio('piernas'),mol:$('mol').value.trim(),notas:$('notas').value.trim(),guardado:new Date().toLocaleString('es-ES')};
+  const o={fecha:cur.d,sesion:cur.n,tipo:cur.t,objetivo:cur.obj,estado:est,dur:$('dur').value,km:$('km').value,ritmo:r,fc:$('fc').value,fcmax:$('fcmax').value,parc:$('parc').value.trim(),rpe:Number($('rpe').value),piernas:getRadio('piernas'),mol:$('mol').value.trim(),notas:$('notas').value.trim(),guardado:new Date().toLocaleString('es-ES'),zapa:$('zapa').value.trim()};
   $('save').disabled=true;$('save').textContent='Guardando…';
   try{await api({action:'save',fecha:cur.d,data:o});FB[cur.d]=o;LS.set('diario.cache',FB);setStatus('Guardado en tu hoja de Google. Claude puede leerla para ajustar el plan.',true);render();closeD()}
   catch(x){$('err').textContent=x.message==='token'?'El código de acceso no coincide con el del script.':'No se ha podido guardar. Comprueba la conexión e inténtalo de nuevo.'}
@@ -324,7 +417,9 @@ async function del(){
   try{await api({action:'delete',fecha:cur.d});delete FB[cur.d];LS.set('diario.cache',FB);render();closeD()}catch(x){$('err').textContent='No se ha podido borrar.'}
 }
 function copySum(){
-  const lines=S.filter(s=>FB[s.d]).map(s=>{const f=FB[s.d];return [fmt(s.d),s.n,f.estado,summary(f),f.parc?'parciales '+f.parc:'',f.piernas?'piernas '+f.piernas:'',f.mol?'molestias: '+f.mol:'',f.notas?'notas: '+f.notas:''].filter(Boolean).join(' | ')});
+  const lines=S.filter(s=>FB[s.d]).map(s=>{const f=FB[s.d];return [fmt(s.d),s.n,f.estado,summary(f),f.parc?'parciales '+f.parc:'',f.piernas?'piernas '+f.piernas:'',f.mol?'molestias: '+f.mol:'',f.zapa?'zapatillas: '+f.zapa:'',f.notas?'notas: '+f.notas:''].filter(Boolean).join(' | ')});
+  const zs=shoeStats().filter(z=>!z.ret).map(z=>`${z.nombre}: ${z.total.toFixed(1)} km (aviso ${z.aviso}, fin ${z.limite})`);
+  if(zs.length)lines.push('Zapatillas — '+zs.join('; '));
   const txt=lines.length?'Diario de entrenamiento\n'+lines.join('\n'):'Todavía no hay sesiones registradas.';
   navigator.clipboard.writeText(txt).then(()=>{$('copied').textContent='Copiado. Pégalo en el chat con Claude.'},()=>{$('copied').textContent='No se ha podido copiar.'});
 }
@@ -344,8 +439,10 @@ $('frm').addEventListener('submit',save);$('cancel').addEventListener('click',cl
 $('rpe').addEventListener('input',()=>{$('rpeo').textContent=$('rpe').value});$('copy').addEventListener('click',copySum);
 $('cfgb').addEventListener('click',openCfg);$('ccancel').addEventListener('click',()=>$('cfg').close());$('cfgf').addEventListener('submit',saveCfg);
 $('reload').addEventListener('click',load);
+$('shoeAdd').addEventListener('click',()=>openShoe(''));$('sfrm').addEventListener('submit',saveShoe);$('scancel').addEventListener('click',()=>$('sdlg').close());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shoe]');if(b)openShoe(b.dataset.shoe)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CFG.url)load()});
-FB=LS.get('diario.cache')||{};render();
+FB=LS.get('diario.cache')||{};SH=LS.get('diario.shoes')||[];render();
 if(!CFG.url){openCfg()}else{load()}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
